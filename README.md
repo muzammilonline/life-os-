@@ -1,6 +1,6 @@
 # Personal Website + Life OS Dashboard
 
-A dark, glassmorphic personal site with a private "Life OS" dashboard. The left panel is your public profile. The right panel is a bento grid of your food routine, medicines, job and personal appointments, vacation plans and todos. An `/admin` area manages everything, and scheduled email/SMS reminders keep you on track.
+A clean, light-themed personal site with a private "Life OS" dashboard. The left panel is your public profile. The right panel is a bento grid of your food routine, medicines, job and personal appointments, vacation plans and todos. An `/admin` area manages everything, and scheduled email/SMS reminders keep you on track.
 
 **Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Drizzle ORM · Neon PostgreSQL · Three.js (`@react-three/fiber`) · GSAP · Resend · Twilio
 

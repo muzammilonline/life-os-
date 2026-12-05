@@ -111,15 +111,15 @@ export function Badge({
   tone?: "muted" | "accent" | "success" | "warning" | "danger";
 }) {
   const tones = {
-    muted: "border-border text-muted",
-    accent: "border-accent/40 text-accent",
-    success: "border-success/40 text-success",
-    warning: "border-warning/40 text-warning",
-    danger: "border-danger/40 text-danger",
+    muted: "border-border bg-surface text-muted",
+    accent: "border-accent/30 bg-accent/10 text-accent",
+    success: "border-success/30 bg-success/10 text-success",
+    warning: "border-warning/30 bg-warning/10 text-warning",
+    danger: "border-danger/30 bg-danger/10 text-danger",
   } as const;
   return (
     <span
-      className={`rounded-full border px-2 py-0.5 text-[11px] ${tones[tone]}`}
+      className={`rounded-full border px-2 py-0.5 text-xs font-medium ${tones[tone]}`}
     >
       {children}
     </span>

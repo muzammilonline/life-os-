@@ -388,7 +388,7 @@ Tailwind v4 is **CSS-first**: there is no `tailwind.config.js`. Everything is in
 - **Gotcha:** the order of custom utilities in the output isn't guaranteed. So `btn` sets only border _width/style_, and each variant sets border _color_. Otherwise, a `border` shorthand could override the variant's color.
 - **`cn()`** (`src/lib/utils.ts`) = `clsx` (conditional classes) + `tailwind-merge` (later conflicting classes win), used for `className` props.
 - **Prettier** with `prettier-plugin-tailwindcss` sorts classes (`pnpm format`).
-- Dark only: `color-scheme: dark` makes native date/time pickers dark. The mesh gradient is a fixed `background-image` on `body`.
+- Light theme: `color-scheme: light` keeps native date/time pickers light. Text tokens (`foreground`, `muted`) meet WCAG AA on white `card` and slate-50 `surface`. The `glass` utility is now an opaque white card (name kept so components didn't change). Inputs are 16px on phones so iOS Safari doesn't zoom on focus.
 
 ---
 
@@ -397,7 +397,7 @@ Tailwind v4 is **CSS-first**: there is no `tailwind.config.js`. Everything is in
 ### Three.js accent: `src/components/three/`
 
 1. **Load it last and only in the browser.** `hero-orb-lazy.tsx` uses `next/dynamic(() => import("./hero-orb"), { ssr: false })`. Three.js (~150 KB+) isn't part of the initial bundle or the server render, and the panel shows a CSS radial gradient until the canvas appears (or forever, if WebGL is unavailable).
-2. **React Three Fiber** (`@react-three/fiber`) renders Three.js declaratively: `<Canvas>`, `<mesh>`, `<icosahedronGeometry>`. **drei** (`@react-three/drei`) adds `MeshDistortMaterial`.
+2. **React Three Fiber** (`@react-three/fiber`) renders Three.js declaratively: `<Canvas>`, `<mesh>`, `<torusGeometry>`, `<sphereGeometry>`. The scene is a "routine orbit": a core, three tilted rings with a satellite each (food, medicines, appointments) and a 12-tick clock dial, all built from plain geometry and `meshStandardMaterial` (no extra libraries).
 3. **Cap the cost:**
    - `dpr={[1, 1.5]}` limits pixel density on high-DPI screens
    - `powerPreference: "low-power"`

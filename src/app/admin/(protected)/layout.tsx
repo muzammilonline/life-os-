@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { logout } from "@/app/admin/actions";
 import { AdminNav, AdminNavLinks } from "@/components/admin/admin-nav";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { requireOwner } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -38,9 +39,12 @@ export default function ProtectedAdminLayout({
   return (
     <div className="mx-auto grid w-full max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:py-10">
       <aside className="h-fit space-y-4 glass p-3 lg:sticky lg:top-6">
-        <div className="px-3 pt-2">
-          <p className="eyebrow">Life OS</p>
-          <p className="text-sm font-semibold">Admin</p>
+        <div className="flex items-start justify-between gap-2 pt-2 pr-1 pl-3">
+          <div>
+            <p className="eyebrow">Life OS</p>
+            <p className="text-sm font-semibold">Admin</p>
+          </div>
+          <ThemeToggle />
         </div>
         <Suspense fallback={<AdminNavLinks pathname={null} />}>
           <AdminNav />

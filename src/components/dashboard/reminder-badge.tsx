@@ -5,7 +5,7 @@ export function ReminderBadge() {
     <BellRing
       aria-label="Reminder on"
       role="img"
-      className="size-3.5 shrink-0 text-accent-2"
+      className="mt-0.5 size-4 shrink-0 text-accent-2 sm:size-3.5"
       strokeWidth={1.5}
     />
   );

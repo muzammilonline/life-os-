@@ -30,28 +30,32 @@ export function AppointmentsCard({
           {items.map((appt) => (
             <li
               key={appt.id}
-              className="flex gap-3 rounded-xl border border-border bg-surface px-3 py-2.5"
+              className="flex gap-3 rounded-xl border border-border bg-surface px-3 py-3 sm:py-2.5"
             >
-              <div className="w-14 shrink-0 border-r border-border pr-3 text-center">
-                <p className="text-[10px] text-muted uppercase">
+              <div className="w-[4.25rem] shrink-0 border-r border-border pr-3 text-center sm:w-16">
+                <p className="text-xs font-medium text-muted uppercase">
                   {appt.date.split(",")[0]}
                 </p>
-                <p className="text-sm font-medium">
+                <p className="text-[15px] font-semibold sm:text-sm">
                   {appt.date.split(",")[1]?.trim()}
                 </p>
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="flex-1 truncate text-sm">{appt.title}</p>
+                <div className="flex items-start gap-2">
+                  <p className="min-w-0 flex-1 text-[15px] font-medium break-words sm:text-sm">
+                    {appt.title}
+                  </p>
                   {appt.reminders ? <ReminderBadge /> : null}
                 </div>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted sm:text-xs">
                   {appt.isToday ? (
-                    <span className="rounded-full bg-accent/20 px-1.5 font-medium text-accent">
+                    <span className="rounded-full bg-accent/10 px-2 py-px font-semibold text-accent">
                       Today
                     </span>
                   ) : null}
-                  <span className="font-mono">{appt.time}</span>
+                  <span className="font-mono font-medium text-foreground">
+                    {appt.time}
+                  </span>
                   {appt.location ? (
                     <span className="flex min-w-0 items-center gap-1">
                       <MapPin
@@ -59,7 +63,7 @@ export function AppointmentsCard({
                         className="size-3 shrink-0"
                         strokeWidth={1.5}
                       />
-                      <span className="truncate">{appt.location}</span>
+                      <span className="break-words">{appt.location}</span>
                     </span>
                   ) : null}
                   {appt.url ? (
@@ -67,7 +71,7 @@ export function AppointmentsCard({
                       href={appt.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-1 hover:text-accent"
+                      className="flex items-center gap-1 font-medium text-accent hover:underline"
                     >
                       <ExternalLink
                         aria-hidden

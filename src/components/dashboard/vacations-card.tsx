@@ -32,9 +32,9 @@ export function VacationsCard({
           {items.map((trip) => (
             <li
               key={trip.id}
-              className="overflow-hidden rounded-xl border border-border bg-surface"
+              className="overflow-hidden rounded-xl border border-border bg-card"
             >
-              <div className="relative h-24 bg-linear-to-br from-accent/30 to-accent-2/20">
+              <div className="relative h-28 bg-linear-to-br from-indigo-100 to-emerald-50 sm:h-24 dark:from-indigo-950 dark:to-emerald-950">
                 {trip.unsplashPhotoId ? (
                   <Image
                     src={unsplash(trip.unsplashPhotoId)}
@@ -46,24 +46,26 @@ export function VacationsCard({
                 ) : (
                   <Plane
                     aria-hidden
-                    className="absolute top-1/2 left-1/2 size-8 -translate-1/2 -rotate-12 text-foreground/40"
+                    className="absolute top-1/2 left-1/2 size-8 -translate-1/2 -rotate-12 text-accent/50"
                     strokeWidth={1.25}
                   />
                 )}
-                <span className="absolute top-2 left-2 rounded-full bg-background/70 px-2 py-0.5 text-[11px] backdrop-blur">
+                <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-foreground shadow-sm dark:bg-slate-900/85">
                   {countdown(trip.daysUntil)}
                 </span>
-                <span className="absolute top-2 right-2 rounded-full bg-background/70 px-2 py-0.5 text-[11px] capitalize backdrop-blur">
+                <span className="absolute top-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-foreground capitalize shadow-sm dark:bg-slate-900/85">
                   {trip.status}
                 </span>
               </div>
               <div className="p-3">
-                <p className="truncate text-sm font-medium">{trip.title}</p>
-                <p className="mt-1 flex items-center gap-1 text-xs text-muted">
+                <p className="text-[15px] font-semibold break-words sm:text-sm">
+                  {trip.title}
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted sm:text-xs">
                   <MapPin aria-hidden className="size-3" strokeWidth={1.5} />
                   {trip.destination}
                 </p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted sm:text-xs">
                   <CalendarDays
                     aria-hidden
                     className="size-3"
@@ -72,7 +74,7 @@ export function VacationsCard({
                   {trip.dates} · {trip.nights} nights
                 </p>
                 {trip.budget ? (
-                  <p className="mt-0.5 text-xs text-muted">
+                  <p className="mt-0.5 text-[13px] text-muted sm:text-xs">
                     Budget {trip.budget}
                   </p>
                 ) : null}

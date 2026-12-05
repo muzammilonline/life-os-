@@ -25,17 +25,18 @@ export async function Dashboard() {
       ) : (
         <div
           data-reveal
-          className="flex flex-wrap items-center gap-3 glass px-4 py-3 text-sm"
+          className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent/20 bg-indigo-50 px-4 py-3 text-[15px] shadow-sm sm:text-sm dark:bg-indigo-950/40"
         >
-          <Lock aria-hidden className="size-4 text-accent" strokeWidth={1.5} />
-          <p className="flex-1 text-muted">
+          <Lock
+            aria-hidden
+            className="size-4 shrink-0 text-accent"
+            strokeWidth={1.75}
+          />
+          <p className="min-w-[12rem] flex-1 text-foreground/80">
             You&apos;re viewing a preview with sample data. The real Life OS is
             private.
           </p>
-          <Link
-            href="/admin/login"
-            className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-accent/85"
-          >
+          <Link href="/admin/login" className="btn btn-primary btn-sm">
             Sign in
           </Link>
         </div>

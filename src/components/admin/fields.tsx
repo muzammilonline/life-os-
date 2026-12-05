@@ -120,7 +120,7 @@ export function SelectField({
         {...props}
       >
         {Object.entries(options).map(([value, text]) => (
-          <option key={value} value={value} className="bg-background">
+          <option key={value} value={value} className="bg-card">
             {text}
           </option>
         ))}

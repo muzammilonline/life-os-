@@ -32,16 +32,19 @@ export function MedicinesCard({
           {items.map((med) => (
             <li
               key={med.id}
-              className="rounded-xl border border-border bg-surface px-3 py-2.5"
+              className="rounded-xl border border-border bg-surface px-3 py-3 sm:py-2.5"
             >
               <div className="flex items-center gap-2">
-                <p className="flex-1 truncate text-sm">
-                  {med.name} <span className="text-muted">· {med.dosage}</span>
+                <p className="min-w-0 flex-1 text-[15px] font-medium break-words sm:text-sm">
+                  {med.name}{" "}
+                  <span className="font-normal text-muted">· {med.dosage}</span>
                 </p>
                 {med.reminders ? <ReminderBadge /> : null}
               </div>
               {med.instructions ? (
-                <p className="mt-0.5 text-xs text-muted">{med.instructions}</p>
+                <p className="mt-0.5 text-[13px] text-muted sm:text-xs">
+                  {med.instructions}
+                </p>
               ) : null}
               {med.doses.length > 0 ? (
                 <ul
@@ -52,8 +55,10 @@ export function MedicinesCard({
                     <li
                       key={dose.id}
                       className={cn(
-                        "flex items-center gap-1 rounded-full border border-border px-2 py-0.5 font-mono text-[11px]",
-                        !dose.today && "opacity-40",
+                        "flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[13px] sm:px-2 sm:py-0.5 sm:text-xs",
+                        dose.today
+                          ? "border-accent/20 bg-accent/10 font-medium text-accent"
+                          : "border-dashed border-border-strong text-muted",
                       )}
                     >
                       <Clock aria-hidden className="size-3" strokeWidth={1.5} />

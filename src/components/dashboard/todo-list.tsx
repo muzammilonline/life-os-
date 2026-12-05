@@ -55,7 +55,7 @@ export function TodoList({
       <ul className="space-y-1.5">
         {optimistic.map((todo) => (
           <li key={todo.id}>
-            <label className="group flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-surface">
+            <label className="group flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-surface sm:py-2">
               <input
                 type="checkbox"
                 className="peer sr-only"
@@ -65,19 +65,22 @@ export function TodoList({
               <span
                 aria-hidden
                 className={cn(
-                  "mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border border-border-strong transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent",
+                  "mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 border-border-strong bg-card transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent",
                   todo.done && "border-accent bg-accent",
                 )}
               >
                 {todo.done ? (
-                  <Check className="size-3.5 text-white" strokeWidth={2.5} />
+                  <Check
+                    className="size-3.5 text-on-accent"
+                    strokeWidth={2.5}
+                  />
                 ) : null}
               </span>
               <span className="min-w-0 flex-1">
                 <span
                   className={cn(
-                    "block text-sm transition-colors",
-                    todo.done && "text-muted line-through",
+                    "block text-[15px] font-medium break-words transition-colors sm:text-sm",
+                    todo.done && "font-normal text-muted line-through",
                   )}
                 >
                   {todo.title}
@@ -85,8 +88,8 @@ export function TodoList({
                 {todo.due ? (
                   <span
                     className={cn(
-                      "text-xs",
-                      todo.overdue ? "text-danger" : "text-muted",
+                      "text-[13px] sm:text-xs",
+                      todo.overdue ? "font-medium text-danger" : "text-muted",
                     )}
                   >
                     {todo.overdue ? "Overdue · " : "Due "}
@@ -96,7 +99,7 @@ export function TodoList({
               </span>
               <span
                 className={cn(
-                  "mt-2 size-1.5 shrink-0 rounded-full",
+                  "mt-2 size-2 shrink-0 rounded-full",
                   priorityDot[todo.priority],
                 )}
                 title={`${todo.priority} priority`}
@@ -106,7 +109,7 @@ export function TodoList({
         ))}
       </ul>
       {error ? (
-        <p role="alert" className="mt-2 text-xs text-danger">
+        <p role="alert" className="mt-2 text-[13px] text-danger sm:text-xs">
           {error}
         </p>
       ) : null}

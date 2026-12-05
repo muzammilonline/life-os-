@@ -25,13 +25,13 @@ export function ProfilePanel() {
 
   return (
     <div className="overflow-hidden glass" data-reveal>
-      {/* 3D accent over a static gradient fallback */}
-      <div className="relative h-44 bg-[radial-gradient(circle_at_50%_60%,rgb(139_124_246/0.35),transparent_65%)]">
+      {/* 3D "routine orbit" over a static gradient fallback */}
+      <div className="relative h-44 border-b border-border bg-[radial-gradient(circle_at_50%_55%,rgb(79_70_229/0.10),transparent_60%),linear-gradient(180deg,#f8fafc,#eef2ff)] sm:h-48 dark:bg-[radial-gradient(circle_at_50%_55%,rgb(129_140_248/0.16),transparent_60%),linear-gradient(180deg,#111827,#1e1b4b)]">
         <HeroOrbLazy />
       </div>
 
-      <div className="-mt-12 px-6 pb-6">
-        <div className="relative size-24 overflow-hidden rounded-full border-4 border-background bg-surface-strong shadow-xl">
+      <div className="-mt-12 px-5 pb-6 sm:px-6">
+        <div className="relative size-24 overflow-hidden rounded-full border-4 border-white bg-surface-strong shadow-md ring-1 ring-border dark:border-card">
           {src ? (
             <Image
               src={src}
@@ -51,15 +51,17 @@ export function ProfilePanel() {
         <h1 className="mt-4 text-2xl font-semibold tracking-tight">
           {profile.name}
         </h1>
-        <p className="mt-1 text-sm font-medium text-accent">{profile.role}</p>
+        <p className="mt-1 text-base font-medium text-accent sm:text-sm">
+          {profile.role}
+        </p>
         {profile.location ? (
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
             <MapPin aria-hidden className="size-3.5" strokeWidth={1.5} />
             {profile.location}
           </p>
         ) : null}
 
-        <p className="mt-4 text-sm leading-relaxed text-foreground/80">
+        <p className="mt-4 text-[15px] leading-relaxed text-foreground/85 sm:text-sm">
           {profile.bio}
         </p>
 
@@ -70,7 +72,7 @@ export function ProfilePanel() {
               {profile.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="rounded-full border border-border bg-surface px-3 py-1 text-xs"
+                  className="rounded-full border border-border bg-surface px-3 py-1 text-[13px] font-medium text-foreground/90 sm:text-xs"
                 >
                   {skill}
                 </li>
@@ -87,12 +89,12 @@ export function ProfilePanel() {
                 <li key={post.href}>
                   <a
                     href={post.href}
-                    className="group -mx-2 flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-surface"
+                    className="group -mx-2 flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 text-[15px] transition-colors hover:bg-surface sm:py-1.5 sm:text-sm"
                   >
                     <span className="transition-colors group-hover:text-accent">
                       {post.title}
                     </span>
-                    <span className="shrink-0 text-xs text-muted">
+                    <span className="shrink-0 text-[13px] text-muted sm:text-xs">
                       {post.date}
                     </span>
                   </a>
@@ -112,7 +114,7 @@ export function ProfilePanel() {
                     social.href.startsWith("mailto:") ? undefined : "_blank"
                   }
                   rel="noreferrer"
-                  className="group flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs transition-colors hover:border-border-strong hover:text-accent"
+                  className="group flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-[13px] font-medium transition-colors hover:border-border-strong hover:text-accent sm:py-1.5 sm:text-xs"
                 >
                   <SocialIcon icon={social.icon} />
                   {social.label}

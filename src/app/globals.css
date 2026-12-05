@@ -1,45 +1,69 @@
 @import "tailwindcss";
 
-/* Dark-only design system. Use these tokens instead of the default palette. */
+/* Premium light design system. Use these tokens instead of the default palette.
+   Text colours meet WCAG AA on both `card` (white) and `surface` (slate-50). */
 @theme {
-  --color-background: #07080c;
-  --color-foreground: #e9ebf2;
-  --color-muted: #8b90a3;
-  --color-surface: rgb(255 255 255 / 0.04);
-  --color-surface-strong: rgb(255 255 255 / 0.07);
-  --color-border: rgb(255 255 255 / 0.09);
-  --color-border-strong: rgb(255 255 255 / 0.16);
-  --color-accent: #8b7cf6;
-  --color-accent-2: #38bdf8;
-  --color-success: #34d399;
-  --color-warning: #fbbf24;
-  --color-danger: #f87171;
+  --color-background: #f6f7fb;
+  --color-foreground: #0f172a; /* slate-900 */
+  --color-muted: #475569; /* slate-600, 7.5:1 on white */
+  --color-card: #ffffff;
+  --color-surface: #f8fafc; /* rows inside cards */
+  --color-surface-strong: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-accent: #4f46e5; /* indigo-600 */
+  --color-on-accent: #ffffff; /* text on accent backgrounds */
+  --color-accent-2: #059669; /* emerald-600 */
+  --color-success: #047857; /* emerald-700 */
+  --color-warning: #b45309; /* amber-700 */
+  --color-danger: #dc2626; /* red-600 */
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-:root {
+/* `dark:` utilities follow the toggle (data-theme on <html>), not the OS. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Dark palette: same token names, so every utility switches automatically.
+   Set by src/lib/theme.ts. Text tokens keep AA contrast on `card`/`surface`. */
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --color-background: #0b1020;
+  --color-foreground: #e2e8f0; /* slate-200 */
+  --color-muted: #94a3b8; /* slate-400 */
+  --color-card: #111827;
+  --color-surface: #172033;
+  --color-surface-strong: #1e293b;
+  --color-border: #243044;
+  --color-border-strong: #334155;
+  --color-accent: #818cf8; /* indigo-400 */
+  --color-on-accent: #0b1020;
+  --color-accent-2: #34d399; /* emerald-400 */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+}
+
+:root {
+  color-scheme: light;
+  /* Stop mobile browsers inflating text on rotate; sizes are already legible. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--color-background);
-  /* Subtle mesh gradient. Fixed so it doesn't repaint while scrolling. */
+  /* Very soft tint at the top edges. Fixed so it doesn't repaint on scroll. */
   background-image:
     radial-gradient(
-      60rem 40rem at 10% -10%,
-      rgb(139 124 246 / 0.16),
+      60rem 30rem at 0% -10%,
+      rgb(79 70 229 / 0.07),
       transparent 60%
     ),
     radial-gradient(
-      50rem 35rem at 100% 0%,
-      rgb(56 189 248 / 0.1),
-      transparent 60%
-    ),
-    radial-gradient(
-      40rem 30rem at 50% 110%,
-      rgb(52 211 153 / 0.07),
+      50rem 28rem at 100% -5%,
+      rgb(5 150 105 / 0.06),
       transparent 60%
     );
   background-attachment: fixed;
@@ -47,17 +71,21 @@ body {
 }
 
 ::selection {
-  background: rgb(139 124 246 / 0.35);
+  background: rgb(79 70 229 / 0.18);
 }
 
-/* Glass card: translucent surface, backdrop blur, crisp hairline border. */
+/* Card: opaque white surface, hairline border, soft layered shadow.
+   (The name is kept from the original glass design so every component works.) */
 @utility glass {
-  background-color: var(--color-surface);
+  background-color: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 24px -12px rgb(15 23 42 / 0.12);
+  @media (width >= 40rem) {
+    border-radius: 1.25rem;
+  }
 }
 
 /* Bento grid: 1 column on mobile, 2 on tablet, 6 tracks on desktop. */
@@ -75,6 +103,7 @@ body {
 
 @utility eyebrow {
   font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-muted);
@@ -103,21 +132,25 @@ span.material-symbols-rounded {
 @utility input {
   width: 100%;
   border-radius: 0.75rem;
-  border: 1px solid var(--color-border);
-  background-color: rgb(255 255 255 / 0.03);
-  padding: 0.55rem 0.8rem;
-  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-card);
+  padding: 0.6rem 0.8rem;
+  /* 16px on phones: iOS Safari zooms the page when a smaller input is focused. */
+  font-size: 1rem;
   color: var(--color-foreground);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
+  @media (width >= 40rem) {
+    font-size: 0.875rem;
+  }
   &::placeholder {
-    color: var(--color-muted);
+    color: #94a3b8;
   }
   &:focus {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(139 124 246 / 0.25);
+    box-shadow: 0 0 0 3px rgb(79 70 229 / 0.18);
   }
   &[aria-invalid="true"] {
     border-color: var(--color-danger);
@@ -156,30 +189,36 @@ span.material-symbols-rounded {
 @utility btn-primary {
   border-color: transparent;
   background-color: var(--color-accent);
-  color: white;
+  color: var(--color-on-accent);
   &:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--color-accent) 85%, white);
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent) 88%,
+      var(--color-foreground)
+    );
   }
 }
 
 @utility btn-ghost {
   border-color: var(--color-border);
-  background-color: var(--color-surface);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
   &:hover:not(:disabled) {
     border-color: var(--color-border-strong);
+    background-color: var(--color-surface);
   }
 }
 
 @utility btn-danger {
-  border-color: rgb(248 113 113 / 0.25);
-  background-color: rgb(248 113 113 / 0.08);
+  border-color: rgb(220 38 38 / 0.25);
+  background-color: rgb(220 38 38 / 0.06);
   color: var(--color-danger);
   &:hover:not(:disabled) {
-    background-color: rgb(248 113 113 / 0.16);
+    background-color: rgb(220 38 38 / 0.12);
   }
 }
 
 @utility btn-sm {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
 }
