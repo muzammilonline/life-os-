@@ -1,26 +1,185 @@
 @import "tailwindcss";
 
+/* Dark-only design system. Use these tokens instead of the default palette. */
+@theme {
+  --color-background: #07080c;
+  --color-foreground: #e9ebf2;
+  --color-muted: #8b90a3;
+  --color-surface: rgb(255 255 255 / 0.04);
+  --color-surface-strong: rgb(255 255 255 / 0.07);
+  --color-border: rgb(255 255 255 / 0.09);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+  --color-accent: #8b7cf6;
+  --color-accent-2: #38bdf8;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  /* Subtle mesh gradient. Fixed so it doesn't repaint while scrolling. */
+  background-image:
+    radial-gradient(
+      60rem 40rem at 10% -10%,
+      rgb(139 124 246 / 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 35rem at 100% 0%,
+      rgb(56 189 248 / 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      40rem 30rem at 50% 110%,
+      rgb(52 211 153 / 0.07),
+      transparent 60%
+    );
+  background-attachment: fixed;
+  color: var(--color-foreground);
+}
+
+::selection {
+  background: rgb(139 124 246 / 0.35);
+}
+
+/* Glass card: translucent surface, backdrop blur, crisp hairline border. */
+@utility glass {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* Bento grid: 1 column on mobile, 2 on tablet, 6 tracks on desktop. */
+@utility bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* GSAP reveal (src/components/motion/gsap-reveal.tsx): hidden until animated in,
+   only when motion is allowed. A <noscript> rule in the layout undoes this. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
+/* Material Symbols: clip to one glyph so the ligature text never shows wide
+   while the icon font loads (or if it fails). */
+span.material-symbols-rounded {
+  display: inline-block;
+  width: 1em;
+  overflow: hidden;
+  font-size: inherit;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Form controls */
+@utility input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background-color: rgb(255 255 255 / 0.03);
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+  color: var(--color-foreground);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  &::placeholder {
+    color: var(--color-muted);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgb(139 124 246 / 0.25);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+}
+
+/* Buttons: `btn` owns shape and border width/style; each variant owns
+   border-color, since ordering between custom utilities isn't guaranteed. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border-width: 1px;
+  border-style: solid;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-primary {
+  border-color: transparent;
+  background-color: var(--color-accent);
+  color: white;
+  &:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-accent) 85%, white);
+  }
+}
+
+@utility btn-ghost {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  &:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+  }
+}
+
+@utility btn-danger {
+  border-color: rgb(248 113 113 / 0.25);
+  background-color: rgb(248 113 113 / 0.08);
+  color: var(--color-danger);
+  &:hover:not(:disabled) {
+    background-color: rgb(248 113 113 / 0.16);
+  }
+}
+
+@utility btn-sm {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
 }

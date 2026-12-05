@@ -1,3 +1,8 @@
 allowBuilds:
+  esbuild: true
   sharp: false
   unrs-resolver: false
+overrides:
+  # drizzle-kit pulls esbuild <=0.24 via the deprecated @esbuild-kit loader
+  # (GHSA-67mh-4wv8-2f99). Force the patched line.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"
