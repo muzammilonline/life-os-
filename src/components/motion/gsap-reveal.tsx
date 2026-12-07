@@ -28,14 +28,15 @@ export function GsapReveal({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           "[data-reveal]",
-          { opacity: 0, y: 18 },
+          { opacity: 0, y: 24, scale: 0.97 },
           {
             opacity: 1,
             y: 0,
+            scale: 1,
             delay,
-            duration: 0.7,
+            duration: 0.8,
             ease: "power3.out",
-            stagger: 0.07,
+            stagger: { each: 0.08, from: "start" },
             // Keep the inline opacity:1 (the CSS default is 0); drop the
             // transform so it doesn't create stacking contexts afterwards.
             clearProps: "transform",

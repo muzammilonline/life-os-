@@ -1,11 +1,19 @@
 "use client";
 
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { Check } from "lucide-react";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 
 import { toggleTodo } from "@/app/actions";
 import { cn } from "@/lib/utils";
 import type { Priority, TodoItem } from "@/types/dashboard";
+
+gsap.registerPlugin(useGSAP);
+
+const GLOW = "rgb(99 102 241";
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const priorityDot: Record<Priority, string> = {
   high: "bg-danger",
@@ -34,6 +42,78 @@ export function TodoList({
   const [, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
+  const scope = useRef<HTMLDivElement>(null);
+  const fill = useRef<HTMLDivElement>(null);
+  const firstRun = useRef(true);
+  const { contextSafe } = useGSAP({ scope });
+
+  const doneCount = optimistic.filter((t) => t.done).length;
+  const total = optimistic.length;
+  const ratio = total === 0 ? 0 : doneCount / total;
+
+  // Progress bar: tween the fill to the new ratio (scaleX, GPU-only). A full
+  // list gets a short success glow.
+  useGSAP(
+    () => {
+      const bar = fill.current;
+      if (!bar) return;
+      const instant = firstRun.current || reducedMotion();
+      firstRun.current = false;
+      gsap.to(bar, {
+        scaleX: ratio,
+        duration: instant ? 0 : 0.7,
+        ease: "power3.out",
+      });
+      if (ratio === 1 && !instant) {
+        gsap.fromTo(
+          bar,
+          { boxShadow: "0 0 0px 0px rgb(16 185 129 / 0)" },
+          {
+            boxShadow: "0 0 14px 2px rgb(16 185 129 / 0.55)",
+            duration: 0.35,
+            yoyo: true,
+            repeat: 1,
+            clearProps: "boxShadow",
+          },
+        );
+      }
+    },
+    { scope, dependencies: [ratio] },
+  );
+
+  // Tactile feedback, attached to the existing toggle (saving is unchanged):
+  // an elastic pop on the checkbox and a soft glow around the row.
+  const playTick = contextSafe((input: HTMLInputElement, done: boolean) => {
+    if (reducedMotion()) return;
+    const box = input.nextElementSibling;
+    const row = input.closest("label");
+    if (done) {
+      gsap.fromTo(
+        box,
+        { scale: 0.55 },
+        { scale: 1, duration: 0.7, ease: "elastic.out(1.1, 0.35)" },
+      );
+      gsap.fromTo(
+        row,
+        {
+          boxShadow: `0 0 0 2px ${GLOW} / 0.45), 0 0 18px 2px ${GLOW} / 0.25)`,
+        },
+        {
+          boxShadow: `0 0 0 0px ${GLOW} / 0), 0 0 0px 0px ${GLOW} / 0)`,
+          duration: 0.8,
+          ease: "power2.out",
+          clearProps: "boxShadow",
+        },
+      );
+    } else {
+      gsap.fromTo(
+        box,
+        { scale: 0.8 },
+        { scale: 1, duration: 0.3, ease: "back.out(2)" },
+      );
+    }
+  });
+
   function onToggle(id: string, done: boolean) {
     setError(null);
     if (!live) {
@@ -51,7 +131,27 @@ export function TodoList({
   }
 
   return (
-    <>
+    <div ref={scope}>
+      <div className="mb-3 flex items-center gap-3">
+        <div
+          role="progressbar"
+          aria-label="Todos completed"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={doneCount}
+          className="h-2 flex-1 overflow-hidden rounded-full bg-surface-strong"
+        >
+          <div
+            ref={fill}
+            className="h-full w-full origin-left rounded-full bg-linear-to-r from-accent to-accent-2"
+            // Start empty; GSAP owns the transform from here on.
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
+        <span className="shrink-0 text-[13px] font-medium text-muted tabular-nums sm:text-xs">
+          {doneCount}/{total} done
+        </span>
+      </div>
       <ul className="space-y-1.5">
         {optimistic.map((todo) => (
           <li key={todo.id}>
@@ -60,7 +160,10 @@ export function TodoList({
                 type="checkbox"
                 className="peer sr-only"
                 checked={todo.done}
-                onChange={(e) => onToggle(todo.id, e.target.checked)}
+                onChange={(e) => {
+                  playTick(e.currentTarget, e.currentTarget.checked);
+                  onToggle(todo.id, e.currentTarget.checked);
+                }}
               />
               <span
                 aria-hidden
@@ -113,6 +216,6 @@ export function TodoList({
           {error}
         </p>
       ) : null}
-    </>
+    </div>
   );
 }

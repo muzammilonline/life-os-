@@ -38,7 +38,7 @@ If you only have ten minutes, read sections 1 and 2, then jump to [section 12 (s
                          │                               │                                            │
   hydrates "islands":    │                               ▼                                            │
   TodoList, GsapReveal,  │                     src/db/queries.ts  ("use cache" + cacheTag)           │
-  HeroOrb (Three.js)     │                               │  Drizzle ORM builds SQL                    │
+  AmbientScene (Three.js)│                               │  Drizzle ORM builds SQL                    │
                          │                               ▼                                            │
   click checkbox ───────▶│  Server Action toggleTodo() ─ src/app/actions.ts                          │
    (POST, RPC-style)     │      requireOwner() → db.update() → updateTag("todos")                     │
@@ -128,7 +128,7 @@ scripts/hash-password.ts     CLI to create the admin password hash
 7. **Hydration:** the browser receives HTML first (fast first paint), then the JS for the few **Client Components** ("islands"):
    - `TodoList` (checkbox interaction)
    - `GsapReveal` (entrance animation)
-   - `HeroOrb` (Three.js, loaded lazily)
+   - `AmbientScene` (Three.js background, loaded lazily), `ViewFilter` (filter tabs), `Tilt` (hover tilt)
 
 ### Flow B: the owner ticks a todo on the home page
 
@@ -255,7 +255,7 @@ A function in a file starting with `"use server"` becomes callable from the brow
 
 - **`next/font`** (`layout.tsx`): self-hosted Geist fonts, no layout shift.
 - **`next/image`** (`profile-panel.tsx`, `vacations-card.tsx`): responsive, optimized images. `next.config.ts` → `images.remotePatterns` allows only Unsplash URLs built by `unsplash()` in `src/lib/images.ts`.
-- **`next/dynamic` with `ssr: false`** (`src/components/three/hero-orb-lazy.tsx`): loads Three.js only in the browser.
+- **`next/dynamic` with `ssr: false`** (`src/components/three/ambient-scene-lazy.tsx`): loads Three.js only in the browser.
 - **Metadata** (`export const metadata`): titles per page, and a `robots: noindex` for admin pages.
 - **`redirect()` / `notFound()`** from `next/navigation`: used in actions, `requireOwner()`, and the `[kind]` page.
 
@@ -271,8 +271,10 @@ Client Components in this repo, and why each one needs the browser:
 | ---------------------------------------------------- | -------------------------------------------------------------------- |
 | `components/dashboard/todo-list.tsx`                 | `useOptimistic`, `useState`, click handlers                          |
 | `components/motion/gsap-reveal.tsx`                  | GSAP animates real DOM nodes after mount                             |
-| `components/three/hero-orb.tsx`                      | WebGL canvas, `useFrame`, `IntersectionObserver`                     |
-| `components/three/hero-orb-lazy.tsx`                 | `next/dynamic(..., { ssr: false })` is only allowed in client files  |
+| `components/three/ambient-scene.tsx`                 | WebGL canvas, `useFrame`, window pointer + visibility listeners      |
+| `components/motion/tilt.tsx`                         | GSAP `quickTo` hover tilt, pointer listeners                         |
+| `components/dashboard/view-filter.tsx`               | Filter tab state, GSAP Flip layout transitions                       |
+| `components/three/ambient-scene-lazy.tsx`            | `next/dynamic(..., { ssr: false })` is only allowed in client files  |
 | `components/admin/entity-form.tsx` and `forms/*.tsx` | `useActionState`, form submission, the medicine doses editor's state |
 | `components/admin/delete-button.tsx`                 | `window.confirm` + `useTransition`                                   |
 | `components/admin/admin-nav.tsx`                     | `usePathname()` to highlight the current section                     |
@@ -388,27 +390,42 @@ Tailwind v4 is **CSS-first**: there is no `tailwind.config.js`. Everything is in
 - **Gotcha:** the order of custom utilities in the output isn't guaranteed. So `btn` sets only border _width/style_, and each variant sets border _color_. Otherwise, a `border` shorthand could override the variant's color.
 - **`cn()`** (`src/lib/utils.ts`) = `clsx` (conditional classes) + `tailwind-merge` (later conflicting classes win), used for `className` props.
 - **Prettier** with `prettier-plugin-tailwindcss` sorts classes (`pnpm format`).
-- Light theme: `color-scheme: light` keeps native date/time pickers light. Text tokens (`foreground`, `muted`) meet WCAG AA on white `card` and slate-50 `surface`. The `glass` utility is now an opaque white card (name kept so components didn't change). Inputs are 16px on phones so iOS Safari doesn't zoom on focus.
+- Light theme: `color-scheme: light` keeps native date/time pickers light. Text tokens (`foreground`, `muted`) meet WCAG AA on white `card` and slate-50 `surface`. The `glass` utility is the card surface: frosted on desktop, near-opaque on smaller screens (see section 10). Inputs are 16px on phones so iOS Safari doesn't zoom on focus.
 
 ---
 
 ## 10. Motion: Three.js + GSAP without hurting performance
 
-### Three.js accent: `src/components/three/`
+### Ambient 3D background: `src/components/three/ambient-scene.tsx`
 
-1. **Load it last and only in the browser.** `hero-orb-lazy.tsx` uses `next/dynamic(() => import("./hero-orb"), { ssr: false })`. Three.js (~150 KB+) isn't part of the initial bundle or the server render, and the panel shows a CSS radial gradient until the canvas appears (or forever, if WebGL is unavailable).
-2. **React Three Fiber** (`@react-three/fiber`) renders Three.js declaratively: `<Canvas>`, `<mesh>`, `<torusGeometry>`, `<sphereGeometry>`. The scene is a "routine orbit": a core, three tilted rings with a satellite each (food, medicines, appointments) and a 12-tick clock dial, all built from plain geometry and `meshStandardMaterial` (no extra libraries).
-3. **Cap the cost:**
-   - `dpr={[1, 1.5]}` limits pixel density on high-DPI screens
-   - `powerPreference: "low-power"`
-   - lights only, with no HDR environment map fetched from a CDN
-4. **Render only when useful:** `frameloop={animate ? "always" : "demand"}`. `animate` is false when:
-   - the canvas is **off-screen** (`IntersectionObserver`), or
-   - the user **prefers reduced motion** (`useSyncExternalStore` on `matchMedia`)
+1. **One canvas for the whole page.** `page.tsx` mounts it once: `fixed inset-0 -z-10 pointer-events-none`, so it sits behind every card and never takes a click. There is no other WebGL context on the page.
+2. **Load it last and only in the browser.** `ambient-scene-lazy.tsx` uses `next/dynamic(..., { ssr: false })`. Three.js (~150 KB+) isn't part of the initial bundle or the server render. The plain page background shows until it fades in (or forever, if WebGL is unavailable).
+3. **The scene** (React Three Fiber, plain geometry, no extra libraries): a dotted globe (`<points>` on a Fibonacci sphere: 900 points, 520 on narrow screens), a faint low-poly wireframe shell, and three orbit rings with satellites ("daily cycle" and "travel").
+4. **Colour shifts:**
+   - The accent follows the active dashboard tab (`src/lib/dashboard-view.ts`): indigo for All, emerald for Today, sky for Schedule, amber for Trips.
+   - The hemisphere light follows the time of day in Dubai: dawn, day, dusk or night, re-checked every 10 minutes.
+   - In `useFrame`, colours ease toward their targets with `color.lerp`, so a change fades over about a second.
+5. **Parallax:** the canvas ignores pointer events, so a `window` `pointermove` listener writes the cursor position to a ref; React never re-renders on mouse moves. `MathUtils.damp` eases the tilt. Damping is frame-rate independent, so it feels the same at 60 or 144 Hz.
+6. **Cap the cost:**
+   - `dpr={[1, 1.5]}`, `powerPreference: "low-power"`, no HDR environment map.
+   - `frameloop` is `"never"` while the tab is hidden (`visibilitychange`), `"demand"` (one static frame) with reduced motion, otherwise `"always"`.
+   - On unmount, R3F disposes the renderer, geometries and materials, and every listener removes itself.
+7. **Legibility:** on desktop, cards are frosted (`glass` = 78% card colour + `backdrop-filter: blur`). Below 1024px they are 96% opaque with no blur, because blurring over a moving canvas costs GPU time on every frame.
 
-   Then it renders a single static frame.
+### Card tilt: `src/components/motion/tilt.tsx`
 
-5. **Interactivity:** in `useFrame`, `MathUtils.damp` eases the rotation toward `state.pointer`. Damping is frame-rate independent, so it feels the same at 60 or 144 Hz.
+`GlassCard` and the bio panel are wrapped in `<Tilt>`. `gsap.quickTo` creates one reusable tween per axis (`rotationX`, `rotationY`, with `transformPerspective`), and pointer moves only retarget it. It is enabled through `gsap.matchMedia` only for `(hover: hover) and (pointer: fine)` with motion allowed, so touch screens get a static card.
+
+### Filter tabs: `src/components/dashboard/view-filter.tsx`
+
+- `BentoGrid` wraps each card in a slot with `data-views` (e.g. `"today schedule"`). The tabs (All · Today · Schedule · Trips) show or hide slots directly in the DOM; data and server state are never touched.
+- **GSAP Flip:** `Flip.getState()` records every slot's box, the slots are toggled, then `Flip.from()` animates each card from its old box to its new one. Leaving cards fade out and arriving ones fade in.
+- Filtered views switch the desktop grid to 2 columns (`.bento[data-filtered]` in `globals.css`).
+- The active-tab pill slides with `gsap.to`.
+
+### Todo feedback: `src/components/dashboard/todo-list.tsx`
+
+The existing `onChange` also calls `playTick()`: an `elastic.out` pop on the checkbox and a fading glow around the row. A progress bar tweens `scaleX` to the share of todos done, and glows when all are done. The saving logic (optimistic update + Server Action) is unchanged.
 
 ### GSAP entrance: `src/components/motion/gsap-reveal.tsx`
 
@@ -495,7 +512,7 @@ Read in this order. Each step builds on the previous one. Time estimates assume 
 12. `src/db/queries.ts`: cached reads, SQL "today" logic, mapping rows to view models.
 13. `src/app/page.tsx` → `src/components/dashboard/dashboard.tsx` → `bento-grid.tsx` → one card (e.g. `food-card.tsx`): Server Components and Suspense.
 14. `src/components/dashboard/todo-list.tsx` + `src/app/actions.ts`: a Client Component calling a Server Action with optimistic UI.
-15. `src/components/motion/gsap-reveal.tsx`, `src/components/three/hero-orb-lazy.tsx`, `hero-orb.tsx`: client-only enhancements.
+15. `src/components/motion/gsap-reveal.tsx`, `tilt.tsx`, `src/components/dashboard/view-filter.tsx`, `src/components/three/ambient-scene-lazy.tsx`, `ambient-scene.tsx`: client-only enhancements.
 
 **Stage 4: authentication (45 min)**
 

@@ -74,10 +74,12 @@ body {
   background: rgb(79 70 229 / 0.18);
 }
 
-/* Card: opaque white surface, hairline border, soft layered shadow.
-   (The name is kept from the original glass design so every component works.) */
+/* Card: frosted surface over the ambient 3D background, hairline border, soft
+   layered shadow. Phones/tablets get a near-opaque card without blur: a
+   backdrop blur over an animating canvas costs GPU on every frame, and text
+   must stay crisp. Browsers without backdrop-filter get a solid card. */
 @utility glass {
-  background-color: var(--color-card);
+  background-color: color-mix(in oklab, var(--color-card) 96%, transparent);
   border: 1px solid var(--color-border);
   border-radius: 1rem;
   box-shadow:
@@ -85,6 +87,40 @@ body {
     0 8px 24px -12px rgb(15 23 42 / 0.12);
   @media (width >= 40rem) {
     border-radius: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    @supports (backdrop-filter: blur(1px)) or
+      (-webkit-backdrop-filter: blur(1px)) {
+      background-color: color-mix(in oklab, var(--color-card) 78%, transparent);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+  }
+}
+
+/* Filtered dashboard views (src/components/dashboard/view-filter.tsx): on
+   desktop, show the remaining cards as 2 equal columns; a lone card spans
+   both. Unlayered CSS, so it overrides the slots' xl:col-span-* utilities. */
+@media (width >= 80rem) {
+  .bento[data-filtered="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento[data-filtered="true"] > * {
+    grid-column: span 1 / span 1;
+    grid-row: auto;
+  }
+  .bento[data-filtered="true"][data-solo="true"] > * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Ambient 3D background fade-in (src/components/three/ambient-scene.tsx). */
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

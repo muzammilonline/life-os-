@@ -10,8 +10,11 @@ const spans = [
 export function DashboardSkeleton() {
   return (
     <div className="bento" aria-busy="true" aria-label="Loading dashboard">
-      {spans.map((span) => (
-        <div key={span} className={`h-56 animate-pulse glass ${span}`} />
+      {spans.map((span, index) => (
+        <div
+          key={`${span}-${index}`}
+          className={`h-56 animate-pulse glass ${span}`}
+        />
       ))}
     </div>
   );
